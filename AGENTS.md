@@ -8,4 +8,4 @@
 - 筛选用可清空的下拉框，编辑二元状态用 StatusSwitch，少量单选用 Radio。图片、文件和日期范围复用 ImageInput、FileInput、DateRangePicker。
 - 同一身份共用 Echo，重连后重新授权并补拉。
 - 保持入口、类型和示例一致。交付前检查、测试、构建、打包，验证真实安装和页面操作。
-- 除 AGENTS.md 及其配套指引外，文档和验收截图只保存在本地。
+- 只提交根目录 README.md 和 AGENTS.md 相关指引。其余文档和截图留在本地。
