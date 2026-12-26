@@ -1,0 +1,5 @@
+export { default as ImageGallery } from './gallery.vue'
+export { default as SvgIcon } from '../components/core/base/svg-icon/index.vue'
+export { uploadFiles, fileSize, type Attachment } from './upload'
+export { imageAccept, isImage } from '../utils/attachment'
+export { avatarInitial, avatarStyle } from './avatar'

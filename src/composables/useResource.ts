@@ -1,0 +1,101 @@
+import { ref, shallowRef } from 'vue'
+import { ElMessage, ElMessageBox, type FormInstance } from 'element-plus'
+import { $t as t } from '@/locales'
+import { createResourceApi } from '@/api/resource'
+import { request } from '@/utils/http'
+import { useAuth } from '@/hooks/core/useAuth'
+
+export function useResource<T extends object>(
+  name: string,
+  defaults: () => T,
+  refresh: () => unknown,
+  permission = 'admin.' + name,
+  method: 'PATCH' | 'PUT' = 'PATCH'
+) {
+  const api = createResourceApi<T & { id: number }, T>('/' + name)
+  const { hasAuth } = useAuth()
+  const can = (action: string) => hasAuth(permission + '.' + action)
+  const formRef = shallowRef<FormInstance>()
+  const form = ref(defaults())
+  const id = ref<number>()
+  const visible = ref(false),
+    saving = ref(false),
+    reading = ref(false)
+  const selected = shallowRef<number[]>([])
+  function select(rows: { id: number }[]) {
+    selected.value = rows.map((row) => row.id)
+  }
+  async function edit(record?: number, patch?: Partial<T>) {
+    id.value = record
+    const data = defaults()
+    form.value = Object.assign(data, patch)
+    visible.value = true
+    reading.value = !!record
+    if (!record) return
+    try {
+      const item = await api.get(record)
+      if (id.value !== record || !visible.value) return
+      const fields = Object.keys(data) as (keyof T)[]
+      for (const key of fields) if (key in item) data[key] = item[key]
+      form.value = { ...data }
+    } catch {
+      if (id.value === record) visible.value = false
+    } finally {
+      if (id.value === record) reading.value = false
+    }
+  }
+  async function submit(input: T = form.value as T) {
+    if (saving.value || reading.value || !(await formRef.value?.validate().catch(() => false)))
+      return
+    saving.value = true
+    try {
+      if (id.value) await api[method === 'PUT' ? 'replace' : 'update'](id.value, input)
+      else await api.create(input)
+      visible.value = false
+      ElMessage.success(t('保存成功'))
+      await refresh()
+    } finally {
+      saving.value = false
+    }
+  }
+  async function setStatus(record: number, status: number) {
+    await request('/' + name + '/' + record, { method: 'PATCH', data: { status } })
+    ElMessage.success(t('保存成功'))
+    await refresh()
+  }
+  async function remove(record?: number) {
+    const ids = record ? [record] : selected.value
+    if (!ids.length) return
+    const confirmed = await ElMessageBox.confirm(
+      t('确定删除选中的 {count} 条记录吗？', { count: ids.length }),
+      t('确认删除'),
+      {
+        type: 'warning',
+        confirmButtonText: t('删除'),
+        cancelButtonText: t('取消'),
+        confirmButtonClass: 'el-button--danger'
+      }
+    ).catch(() => false)
+    if (!confirmed) return
+    if (record) await api.remove(record)
+    else await api.removeMany(ids)
+    selected.value = []
+    ElMessage.success(t('删除成功'))
+    await refresh()
+  }
+  return {
+    can,
+    form,
+    formRef,
+    id,
+    visible,
+    saving,
+    reading,
+    edit,
+    submit,
+    select,
+    selected,
+    setStatus,
+    remove
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "fields": {
+    "users": {
+      "name": "姓名",
+      "username": "用户名",
+      "status": "状态",
+      "email": "邮箱",
+      "phone": "手机号码",
+      "department_id": "部门",
+      "role_ids": "角色",
+      "position_ids": "岗位",
+      "last_login_at": "上次登录"
+    },
+    "roles": {
+      "name": "角色名称",
+      "code": "角色编码",
+      "level": "角色级别",
+      "scope": "数据范围",
+      "permissions": "菜单权限"
+    },
+    "positions": {
+      "name": "岗位名称",
+      "code": "岗位编码"
+    },
+    "departments": {
+      "name": "部门名称",
+      "code": "部门编码",
+      "leader": "负责人"
+    }
+  },
+  "iconCategory": {
+    "Arrows": "箭头",
+    "Buildings": "建筑",
+    "Business": "商务",
+    "Communication": "沟通",
+    "Design": "设计",
+    "Development": "开发",
+    "Device": "设备",
+    "Document": "文档",
+    "Editor": "编辑",
+    "Finance": "金融",
+    "Food": "美食",
+    "Game & Sports": "游戏与运动",
+    "Health & Medical": "医疗健康",
+    "Logos": "标志",
+    "Map": "地图",
+    "Media": "媒体",
+    "Others": "其他",
+    "System": "系统",
+    "User & Faces": "用户与表情",
+    "Weather": "天气"
+  }
+}
