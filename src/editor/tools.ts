@@ -38,10 +38,9 @@ export function documentTools(
   toolbar: HTMLElement,
   signal: AbortSignal,
   change: () => void,
-  en: boolean
+  t: (key: string) => string
 ) {
   const doc = input.ownerDocument
-  const text = (zh: string, english: string) => (en ? english : zh)
   const history = editorHistory(input.value)
   const panel = doc.createElement('div')
   panel.className = 'editor-find'
@@ -57,9 +56,13 @@ export function documentTools(
   function button(parent: HTMLElement, title: string, label: string, action: () => void) {
     const node = doc.createElement('button')
     node.type = 'button'
-    node.title = title
-    node.ariaLabel = title
-    node.textContent = label
+    if (parent === outline) {
+      node.title = title
+      node.textContent = label
+    } else {
+      node.dataset.title = title
+      node.dataset.label = label
+    }
     node.onclick = action
     parent.append(node)
     return node
@@ -67,13 +70,12 @@ export function documentTools(
   function field(placeholder: string) {
     const node = doc.createElement('input')
     node.type = 'text'
-    node.placeholder = placeholder
-    node.ariaLabel = placeholder
+    node.dataset.placeholder = placeholder
     panel.append(node)
     return node
   }
-  const query = field(text('查找', 'Find'))
-  const replacement = field(text('替换为', 'Replace with'))
+  const query = field('查找')
+  const replacement = field('替换为')
   function toggleFind() {
     panel.hidden = !panel.hidden
     if (!panel.hidden) {
@@ -91,7 +93,7 @@ export function documentTools(
     if (!phrase) return
     let pos = input.value.indexOf(phrase, input.selectionEnd)
     if (pos < 0) pos = input.value.indexOf(phrase)
-    query.setCustomValidity(pos < 0 ? text('未找到', 'No matches') : '')
+    query.setCustomValidity(pos < 0 ? t('未找到') : '')
     if (pos < 0) {
       query.reportValidity()
       return
@@ -112,13 +114,13 @@ export function documentTools(
       toggleFind()
     }
   }
-  button(panel, text('查找下一个', 'Find next'), text('下一个', 'Next'), find)
-  button(panel, text('全部替换', 'Replace all'), text('全部替换', 'Replace all'), () => {
+  button(panel, '查找下一个', '下一个', find)
+  button(panel, '全部替换', '全部替换', () => {
     if (!query.value) return
     input.value = input.value.split(query.value).join(replacement.value)
     change()
   })
-  button(panel, text('关闭', 'Close'), '×', toggleFind)
+  button(panel, '关闭', '×', toggleFind)
   function step(direction: 1 | -1) {
     const item = history.step(direction)
     if (!item) return
@@ -159,19 +161,17 @@ export function documentTools(
       }
       pos += line.length + 1
     }
-    if (!outline.childElementCount) outline.textContent = text('暂无标题', 'No headings')
+    if (!outline.childElementCount) outline.textContent = t('暂无标题')
     active(Math.floor(input.scrollTop / lineHeight()))
   }
-  button(controls, text('撤销', 'Undo'), '↶', () => step(-1))
-  button(controls, text('重做', 'Redo'), '↷', () => step(1))
-  button(controls, text('查找和替换', 'Find and replace'), text('查找', 'Find'), toggleFind)
-  button(controls, text('标题目录', 'Contents'), text('目录', 'TOC'), () => {
+  button(controls, '撤销', '↶', () => step(-1))
+  button(controls, '重做', '↷', () => step(1))
+  button(controls, '查找和替换', '查找', toggleFind)
+  button(controls, '标题目录', '目录', () => {
     outline.hidden = !outline.hidden
     headings()
   })
-  const sync = button(controls, text('同步滚动', 'Sync scrolling'), text('同步', 'Sync'), () =>
-    sync.classList.toggle('active')
-  )
+  const sync = button(controls, '同步滚动', '同步', () => sync.classList.toggle('active'))
   sync.classList.add('active')
   input.addEventListener(
     'keydown',
@@ -221,7 +221,8 @@ export function documentTools(
       history.record({ text: input.value, cursor: input.selectionStart }, typing)
       headings()
     },
-    reset: history.reset
+    reset: history.reset,
+    headings
   }
 }
 

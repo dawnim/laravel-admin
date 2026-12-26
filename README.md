@@ -18,7 +18,7 @@
 
 ```sh
 npm install vue@^3.5 \
-  https://github.com/dawnim/laravel-admin/releases/download/v0.1.3/dawnim-laravel-admin-0.1.3.tgz
+  https://github.com/dawnim/laravel-admin/releases/download/v0.1.4/dawnim-laravel-admin-0.1.4.tgz
 ```
 
 在入口文件挂载后台。下面的例子把「版块管理」菜单指向项目里的 `boards.vue`。只用内置页面时可省略 `pages`。
@@ -47,4 +47,4 @@ createAdmin({
 | `@dawnim/laravel-admin/editor` | Markdown 编辑器和正文渲染 |
 | `@dawnim/laravel-admin/media` | 文件上传、头像和 1～9 张图片排版 |
 
-编辑器和媒体组件可在前台单独使用。参考青屿社区的[发帖框](https://github.com/dawnim/laravel-simple/blob/main/resources/js/Composer.vue)和[帖子列表](https://github.com/dawnim/laravel-simple/blob/main/resources/js/Post.vue)。
+编辑器和组图组件可在前台单独使用，通过 `locale` 切换中文和英文。参考青屿社区的[发帖框](https://github.com/dawnim/laravel-simple/blob/main/resources/js/Composer.vue)和[帖子列表](https://github.com/dawnim/laravel-simple/blob/main/resources/js/Post.vue)。

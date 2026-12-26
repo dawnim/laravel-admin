@@ -2,7 +2,11 @@
   import { ref } from 'vue'
   import { useElementSize } from '@vueuse/core'
 
-  const props = defineProps<{ images: string[]; mode?: 'auto' | 'compact' | 'square' }>()
+  const props = defineProps<{
+    images: string[]
+    mode?: 'auto' | 'compact' | 'square'
+    locale?: 'zh' | 'en'
+  }>()
   const grid = ref<HTMLElement>()
   const { width } = useElementSize(() =>
     !props.mode || props.mode === 'auto' ? grid.value?.parentElement : undefined
@@ -24,7 +28,7 @@
       v-for="(image, index) in images.slice(0, 9)"
       :key="index"
       type="button"
-      :aria-label="'查看第 ' + (index + 1) + ' 张图片'"
+      :aria-label="locale === 'en' ? `View photo ${index + 1}` : `查看第 ${index + 1} 张图片`"
       @click.stop="$emit('select', index)"
     >
       <img :src="image" alt="" loading="lazy" />

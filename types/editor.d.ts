@@ -48,7 +48,7 @@ export interface EditorOptions {
   /** Markdown 渲染规则（业务方言）。 */
   render: (text: string) => string
   /** 预览渲染后的 DOM 增强。 */
-  enhance?: (root: HTMLElement) => void
+  enhance?: (root: HTMLElement, locale: 'zh' | 'en') => void
   /** @ 候选查询。 */
   mentions?: (query: string) => Promise<MentionItem[]>
   /** 后台配置：需要隐藏的工具栏项。 */
@@ -92,9 +92,9 @@ export function renderMarkdown(
     attachmentURL?: (id: number) => string
   }
 ): string
-export function enhanceMarkdown(root: HTMLElement): void
+export function enhanceMarkdown(root: HTMLElement, locale?: 'zh' | 'en'): void
 export function createEmojiPicker(
   trigger: HTMLElement,
   select: (emoji: string) => void,
   locale: () => 'zh' | 'en'
-): { toggle(): void; destroy(): void; close(): void }
+): { toggle(): void; destroy(): void; close(): void; localize(): void }

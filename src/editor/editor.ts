@@ -54,7 +54,7 @@ export interface EditorOptions {
   /** Render Markdown or application syntax as trusted, sanitized HTML. */
   render: (text: string) => string
   /** 预览渲染后的 DOM 增强。 */
-  enhance?: (root: HTMLElement) => void
+  enhance?: (root: HTMLElement, locale: 'zh' | 'en') => void
   /** @ 候选查询。 */
   mentions?: (query: string) => Promise<MentionItem[]>
   /** 后台配置：需要隐藏的工具栏项。 */
@@ -124,6 +124,21 @@ const FULLSCREEN_ICONS = {
 
 const TEXT: Record<string, [string, string]> = {
   正文: ['正文', 'Write'],
+  撤销: ['撤销', 'Undo'],
+  重做: ['重做', 'Redo'],
+  查找和替换: ['查找和替换', 'Find and replace'],
+  查找: ['查找', 'Find'],
+  替换为: ['替换为', 'Replace with'],
+  查找下一个: ['查找下一个', 'Find next'],
+  下一个: ['下一个', 'Next'],
+  全部替换: ['全部替换', 'Replace all'],
+  未找到: ['未找到', 'No matches'],
+  标题目录: ['标题目录', 'Contents'],
+  目录: ['目录', 'TOC'],
+  暂无标题: ['暂无标题', 'No headings'],
+  同步滚动: ['同步滚动', 'Sync scrolling'],
+  同步: ['同步', 'Sync'],
+  斜体: ['斜体', 'Italic'],
   实时预览: ['实时预览', 'Live preview'],
   预览: ['预览', 'Preview'],
   一级标题: ['一级标题', 'Heading 1'],
@@ -395,7 +410,7 @@ export function editorTemplate(locale: 'zh' | 'en' = 'zh'): string {
   return `
 <div class="compose-editor-shell" data-editor-shell>
   <div class="editor-head" data-editor-tabs><div class="editor-tabs"><button type="button" class="active" data-editor-view="write">${label('正文')}</button><button type="button" data-editor-view="live">${label('实时预览')}</button><button type="button" data-editor-view="preview">${label('预览')}</button></div><span class="editor-length" data-editor-length>0 / 300</span><button class="editor-icon" type="button" data-editor-fullscreen data-title="进入全屏">${FULLSCREEN_ICONS.enter}</button></div>
-  <div class="compose-editor" data-editor-body><div class="editor-lines" data-editor-lines aria-hidden="true"></div><textarea data-editor-input maxlength="300" required rows="6" spellcheck="false"></textarea><div class="markdown-body markdown-preview" data-editor-preview hidden></div><div class="editor-selection-bar" data-editor-selection hidden><button type="button" data-editor-command="bold"><b>B</b></button><button type="button" data-editor-command="italic"><i>I</i></button><button type="button" data-editor-command="underline"><u>U</u></button><button type="button" data-editor-command="highlight">H</button><button type="button" data-editor-command="code" data-value="inline">&lt;/&gt;</button></div><div class="editor-mention-panel" data-editor-mentions hidden></div></div>
+  <div class="compose-editor" data-editor-body><div class="editor-lines" data-editor-lines aria-hidden="true"></div><textarea data-editor-input maxlength="300" required rows="6" spellcheck="false"></textarea><div class="markdown-body markdown-preview" data-editor-preview hidden></div><div class="editor-selection-bar" data-editor-selection hidden><button type="button" data-editor-command="bold" data-title="加粗"><b>B</b></button><button type="button" data-editor-command="italic" data-title="斜体"><i>I</i></button><button type="button" data-editor-command="underline" data-title="下划线"><u>U</u></button><button type="button" data-editor-command="highlight" data-title="高亮">H</button><button type="button" data-editor-command="code" data-value="inline" data-title="行内代码">&lt;/&gt;</button></div><div class="editor-mention-panel" data-editor-mentions hidden></div></div>
   <div class="editor-toolbar" data-editor-toolbar>
     <div class="editor-tool-dropdown"><button type="button" class="editor-tool" data-editor-menu="heading" data-title="标题层级"><span class="editor-heading-label">H1</span><i>⌄</i></button><div class="editor-menu" data-editor-menu-panel="heading"><button type="button" data-editor-command="heading" data-value="1">H1 ${label('一级标题')}</button><button type="button" data-editor-command="heading" data-value="2">H2 ${label('二级标题')}</button><button type="button" data-editor-command="heading" data-value="3">H3 ${label('三级标题')}</button></div></div>
     <button type="button" class="editor-tool" data-editor-command="bold" data-title="加粗"><b>B</b></button>
@@ -436,12 +451,12 @@ function panelMarkup(name: PanelName, locale: 'zh' | 'en'): string {
     `<div class="editor-panel-actions">${extra}<button type="button" data-panel-action="cancel" class="editor-popover-cancel" data-label="取消">${L('取消')}</button><button type="button" data-panel-action="default" class="primary" data-label="插入" disabled>${L('插入')}</button></div>`
   switch (name) {
     case 'link':
-      return `${head('插入链接', '链接说明')}<div class="editor-popover-fields"><input data-link-text type="text" placeholder="${L('链接文字')}" autocomplete="off"><input data-link-url type="url" placeholder="https://example.com" autocomplete="off"></div><p class="editor-popover-hint" data-link-hint></p>${actions()}`
+      return `${head('插入链接', '链接说明')}<div class="editor-popover-fields"><input data-link-text type="text" data-placeholder="链接文字" autocomplete="off"><input data-link-url type="url" placeholder="https://example.com" autocomplete="off"></div><p class="editor-popover-hint" data-link-hint></p>${actions()}`
     case 'table':
       return `<div class="editor-popover-head"><strong data-label="插入表格">${L('插入表格')}</strong><small data-table-hint data-label="表格尺寸提示">${L('表格尺寸提示')}</small></div><div class="editor-table-grid" data-table-grid></div><div class="editor-panel-actions"><span class="editor-table-size"><span data-icon="table"></span><span data-table-size data-label="直接点击目标尺寸">${L('直接点击目标尺寸')}</span></span><button type="button" data-panel-action="cancel" class="editor-popover-cancel" data-label="取消">${L('取消')}</button></div>`
     case 'media':
       return `${head('插入媒体', '媒体说明')}<div class="editor-popover-fields">
-        <input data-media-url type="url" aria-label="${L('媒体地址')}" placeholder="https://example.com/video.mp4" autocomplete="off">
+        <input data-media-url type="url" placeholder="https://example.com/video.mp4" autocomplete="off">
         <input data-media-file type="file" accept="audio/*,video/*" hidden>
       </div><p class="editor-popover-hint" data-media-hint></p>
       <div class="editor-media-preview markdown-body" data-media-preview></div>
@@ -449,7 +464,7 @@ function panelMarkup(name: PanelName, locale: 'zh' | 'en'): string {
     case 'spoiler':
       return `${head('插入剧透', '剧透说明')}<div class="editor-choice-list"><button type="button" data-editor-command="spoiler-block"><strong data-label="可折叠剧透">${L('可折叠剧透')}</strong><small data-label="可折叠剧透说明">${L('可折叠剧透说明')}</small></button><button type="button" data-editor-command="spoiler-mask"><strong data-label="点击遮罩">${L('点击遮罩')}</strong><small data-label="点击遮罩说明">${L('点击遮罩说明')}</small></button></div>`
     case 'image':
-      return `${head('我的图片', '图片说明')}<div class="editor-image-toolbar"><input type="search" data-library-search placeholder="${L('搜索图片')}" autocomplete="off"><button type="button" class="editor-image-upload" data-library-upload data-label="上传">${L('上传')}</button></div><div class="editor-image-grid" data-library-grid></div><p class="editor-popover-hint" data-library-hint></p>`
+      return `${head('我的图片', '图片说明')}<div class="editor-image-toolbar"><input type="search" data-library-search data-placeholder="搜索图片" autocomplete="off"><button type="button" class="editor-image-upload" data-library-upload data-label="上传">${L('上传')}</button></div><div class="editor-image-grid" data-library-grid></div><p class="editor-popover-hint" data-library-hint></p>`
     default:
       return ''
   }
@@ -679,6 +694,7 @@ export function createMarkdownEditor(root: HTMLElement, options: EditorOptions):
         const more = document.createElement('button')
         more.type = 'button'
         more.className = 'editor-library-more'
+        more.dataset.label = '加载更多'
         more.textContent = t('加载更多')
         more.onclick = (event) => {
           event.stopPropagation()
@@ -734,14 +750,7 @@ export function createMarkdownEditor(root: HTMLElement, options: EditorOptions):
   }
 
   input.value = opts.value || ''
-  const tools = documentTools(
-    input,
-    preview,
-    toolbar,
-    events.signal,
-    () => changed(),
-    opts.locale === 'en'
-  )
+  const tools = documentTools(input, preview, toolbar, events.signal, () => changed(), t)
 
   function saveSelection() {
     selection = { start: input.selectionStart, end: input.selectionEnd }
@@ -923,7 +932,7 @@ export function createMarkdownEditor(root: HTMLElement, options: EditorOptions):
     preview
       .querySelectorAll<HTMLImageElement>('img')
       .forEach((image) => (image.onclick = () => opts.previewImage?.(image.src)))
-    opts.enhance?.(preview)
+    opts.enhance?.(preview, opts.locale || 'zh')
   }
   function changed(typing = false) {
     saveSelection()
@@ -960,8 +969,7 @@ export function createMarkdownEditor(root: HTMLElement, options: EditorOptions):
     shell.classList.toggle('post', fullEditor())
     body.classList.toggle('post', fullEditor())
     const hasImages = Boolean(opts.imageUploader || opts.imageLibrary)
-    imagePanel().querySelector<HTMLInputElement>('[data-library-search]')!.hidden =
-      !opts.imageLibrary
+    librarySearch.hidden = !opts.imageLibrary
     imagePanel().querySelector<HTMLElement>('[data-library-upload]')!.hidden = !opts.imageUploader
     tabs.hidden = !fullEditor()
     toolbar.hidden = !fullEditor()
@@ -973,6 +981,9 @@ export function createMarkdownEditor(root: HTMLElement, options: EditorOptions):
       closeMenus()
     }
     input.placeholder = opts.placeholder || ''
+    input.ariaLabel = input.placeholder || t('正文')
+    linkUrl.ariaLabel = t('链接地址')
+    mediaInput.ariaLabel = t('媒体地址')
     if (opts.maxLength && !opts.countCodePoints) input.maxLength = opts.maxLength
     else input.removeAttribute('maxlength')
     const hidden = config().hidden || []
@@ -986,19 +997,25 @@ export function createMarkdownEditor(root: HTMLElement, options: EditorOptions):
         button.parentElement.hidden = button.hidden
     })
     // 浮层挂在 root 外（官网在原生 dialog 内、后台在 body），语言包要一起覆盖。
-    const scopes: ParentNode[] = [root, ...panels, ...menus]
-    scopes.forEach((scope) =>
+    for (const scope of [root, ...panels, ...menus]) {
+      scope.querySelectorAll<HTMLInputElement>('[data-placeholder]').forEach((field) => {
+        field.placeholder = field.ariaLabel = t(field.dataset.placeholder!)
+      })
       scope
         .querySelectorAll<HTMLElement>('[data-label]')
         .forEach((node) => (node.textContent = t(node.dataset.label!)))
-    )
-    root.querySelectorAll<HTMLElement>('[data-title]').forEach((node) => {
-      const label = t(node.dataset.title!)
-      node.ariaLabel = label
-      // 工具栏用富提示气泡，其余按钮（全屏、帮助关闭）沿用官网的原生 title。
-      if (!node.classList.contains('editor-tool')) node.title = label
-    })
+    }
+    for (const scope of [root, selectionBar]) {
+      scope.querySelectorAll<HTMLElement>('[data-title]').forEach((node) => {
+        const label = t(node.dataset.title!)
+        node.ariaLabel = label
+        if (!node.classList.contains('editor-tool')) node.title = label
+      })
+    }
+    if (helpDialog.open) renderHelp()
     emojiPicker.localize()
+    tools.headings()
+    updatePicked()
     resetTable()
     syncLinkHint()
     mediaUpload.hidden = !opts.mediaUploader
@@ -1267,7 +1284,7 @@ export function createMarkdownEditor(root: HTMLElement, options: EditorOptions):
       )
       markup = opts.mediaMarkup?.(url, type) ?? `MEDIA::${type}::${url}`
       mediaPreview.innerHTML = opts.render(markup)
-      opts.enhance?.(mediaPreview)
+      opts.enhance?.(mediaPreview, opts.locale || 'zh')
     }
     positionPanel('media')
   }

@@ -14,7 +14,10 @@ import katex from '@traptitech/markdown-it-katex'
 const CDN = 'https://cdn.jsdelivr.net/npm'
 
 /** 框架提供的通用渲染后处理：复制、锚点、遮罩、坏图、公式与图表。 */
-export function enhanceMarkdown(root: HTMLElement): void {
+export function enhanceMarkdown(root: HTMLElement, locale: 'zh' | 'en' = 'zh'): void {
+  const en = locale === 'en'
+  const copyLabel = en ? 'Copy' : '复制'
+  const expandLabel = en ? 'Show more' : '展开全文'
   const blocks = root.querySelectorAll<HTMLElement>('pre.md-code-block code[class^="language-"]')
   if (blocks.length)
     import('highlight.js/lib/common').then(({ default: hljs }) => {
@@ -27,11 +30,11 @@ export function enhanceMarkdown(root: HTMLElement): void {
     const copy = document.createElement('button')
     copy.type = 'button'
     copy.className = 'md-copy'
-    copy.textContent = '复制'
+    copy.textContent = copyLabel
     copy.onclick = async () => {
       await navigator.clipboard?.writeText(pre.querySelector('code')?.textContent || '')
-      copy.textContent = '已复制'
-      setTimeout(() => (copy.textContent = '复制'), 1200)
+      copy.textContent = en ? 'Copied' : '已复制'
+      setTimeout(() => (copy.textContent = copyLabel), 1200)
     }
     pre.append(copy)
     if ((pre.querySelector('code')?.textContent || '').split('\n').length > 40) {
@@ -39,10 +42,10 @@ export function enhanceMarkdown(root: HTMLElement): void {
       const toggle = document.createElement('button')
       toggle.type = 'button'
       toggle.className = 'md-code-toggle'
-      toggle.textContent = '展开全文'
+      toggle.textContent = expandLabel
       toggle.onclick = () => {
         const open = pre.classList.toggle('md-code-expanded')
-        toggle.textContent = open ? '收起' : '展开全文'
+        toggle.textContent = open ? (en ? 'Show less' : '收起') : expandLabel
       }
       pre.append(toggle)
     }
@@ -87,11 +90,13 @@ export function enhanceMarkdown(root: HTMLElement): void {
             )
             node.innerHTML = svg
           } catch {
-            node.textContent = '图表渲染失败'
+            node.textContent = en ? 'Could not render diagram' : '图表渲染失败'
           }
         }
       })
-      .catch(() => charts.forEach((node) => (node.textContent = '图表加载失败')))
+      .catch(() => {
+        for (const node of charts) node.textContent = en ? 'Could not load diagram' : '图表加载失败'
+      })
   }
   if (root.querySelector('.katex') && !document.getElementById('md-katex-css')) {
     const link = document.createElement('link')

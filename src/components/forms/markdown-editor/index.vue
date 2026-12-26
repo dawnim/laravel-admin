@@ -40,8 +40,8 @@
       locale: user.language,
       render: (text) =>
         renderMarkdown(text, { privateAttachments: true, mentionURL: props.options?.mentionURL }),
-      enhance(node) {
-        enhanceMarkdown(node)
+      enhance(node, locale) {
+        enhanceMarkdown(node, locale)
         for (const item of node.querySelectorAll<HTMLMediaElement | HTMLImageElement>(
           '[data-attachment]'
         )) {

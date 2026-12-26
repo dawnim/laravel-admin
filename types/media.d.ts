@@ -6,6 +6,7 @@ export type { Attachment }
 export const ImageGallery: DefineComponent<{
   images: string[]
   mode?: 'auto' | 'compact' | 'square'
+  locale?: 'zh' | 'en'
   onSelect?: (index: number) => void
 }>
 export function uploadFiles(
