@@ -1,0 +1,145 @@
+.md-diagram {
+  --diagram-text: #31353a;
+  --diagram-accent: #00b983;
+  --diagram-node: #fff;
+  --diagram-label: #edeff2;
+  --diagram-bg: #eceef0;
+  --diagram-border: #4d6b992e;
+  --diagram-muted: #5b6066;
+}
+:is([data-theme='dark'], .dark) .md-diagram {
+  --diagram-text: #d1d3db;
+  --diagram-accent: #2dd288;
+  --diagram-node: #2a2d31;
+  --diagram-label: #222427;
+  --diagram-bg: #242528;
+  --diagram-border: #e0e2f221;
+  --diagram-muted: #a4a9b5;
+}
+.markdown-body pre.md-mermaid {
+  margin: 1.1em 0;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  white-space: normal;
+}
+.md-diagram-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--diagram-bg);
+  border: 1px solid var(--diagram-border);
+  border-radius: 6px;
+  color: var(--diagram-muted);
+  font:
+    12px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+.md-diagram-head {
+  padding: 6px 12px 4px;
+  text-align: left;
+}
+.md-diagram-tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  max-width: calc(100% - 14px);
+  align-self: flex-end;
+  border: 1px solid var(--diagram-border);
+  background: var(--diagram-node);
+  border-radius: 5px;
+  box-shadow: 0 2px 8px #10182812;
+  padding: 1px;
+  margin: 0 5px 5px;
+}
+.md-diagram-tools i {
+  height: 14px;
+  border-left: 1px solid var(--diagram-border);
+  margin: 0 3px;
+}
+.md-diagram-tools span {
+  min-width: 4ch;
+  text-align: center;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.md-diagram-panel button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  margin: 0;
+  background: none;
+  color: inherit;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.md-diagram-panel button[hidden] {
+  display: none;
+}
+.md-diagram-panel button:hover {
+  color: var(--diagram-text);
+  background: var(--diagram-border);
+}
+.md-diagram-panel button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.md-diagram-panel button svg {
+  width: 15px;
+  height: 15px;
+}
+.md-diagram-view {
+  display: flex;
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.md-diagram-view > svg {
+  display: block;
+  flex: none;
+  margin: auto;
+  width: var(--diagram-width, auto);
+  max-width: var(--diagram-width, 100%);
+  height: auto;
+}
+.md-diagram .md-diagram-view p {
+  margin: 0;
+  line-height: 1.5;
+}
+.md-diagram dialog {
+  margin: auto;
+  width: calc(100dvw - 32px);
+  height: calc(100dvh - 32px);
+  max-height: none;
+  max-width: none;
+  border: none;
+  border-radius: 6px;
+  padding: 0;
+  background: var(--diagram-bg);
+}
+.md-diagram dialog::backdrop {
+  background: #0009;
+}
+.md-diagram dialog .md-diagram-panel {
+  height: 100%;
+  box-sizing: border-box;
+}
+.md-diagram dialog .md-diagram-view {
+  flex: 1;
+}
+.md-diagram dialog .md-diagram-view > svg {
+  width: var(--diagram-width, min(100%, calc((100dvh - 120px) * var(--diagram-ratio))));
+}
+@media (pointer: coarse) {
+  .md-diagram-panel button {
+    width: 34px;
+    height: 34px;
+  }
+}

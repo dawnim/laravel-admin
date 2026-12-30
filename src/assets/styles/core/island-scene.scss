@@ -1,0 +1,163 @@
+// 登录与工作台共用同一组海岸色阶。
+.island-scene {
+  --sea: var(--el-color-primary);
+  --sky: color-mix(in srgb, var(--sea) 26%, white);
+  --horizon: #fff9e9;
+  --cloud: white;
+  --far: color-mix(in srgb, var(--sea) 33%, #eef4ff);
+  --ridge: color-mix(in srgb, var(--sea) 55%, #cceafa);
+  --surf: color-mix(in srgb, var(--sea) 20%, #efffff);
+  --grass: color-mix(in srgb, var(--sea) 65%, #ebff9a);
+  --rock: color-mix(in srgb, var(--sea) 70%, #143759);
+  --deep: color-mix(in srgb, var(--sea) 45%, #0d2c49);
+  --ink: color-mix(in srgb, var(--sea) 22%, #0f253d);
+  --canvas: #fffef6;
+  --fold: color-mix(in srgb, var(--sea) 21%, #eef4ff);
+  --gold: #ffbc59;
+
+  line-height: 0;
+
+  .at-night {
+    display: none;
+  }
+}
+
+.dark .island-scene {
+  --sky: color-mix(in srgb, var(--sea) 22%, #10213d);
+  --horizon: color-mix(in srgb, var(--sea) 50%, #9ab4e3);
+  --cloud: #d3e5ff35;
+  --far: color-mix(in srgb, var(--sea) 42%, #465886);
+  --ridge: color-mix(in srgb, var(--sea) 56%, #283a64);
+  --surf: color-mix(in srgb, var(--sea) 43%, #b6d6f9);
+  --grass: color-mix(in srgb, var(--sea) 73%, #a5d4b6);
+  --rock: color-mix(in srgb, var(--sea) 50%, #102340);
+  --deep: color-mix(in srgb, var(--sea) 27%, #0b1a37);
+  --ink: color-mix(in srgb, var(--sea) 12%, #070f21);
+  --canvas: #e0edff;
+  --fold: color-mix(in srgb, var(--sea) 38%, #95abc7);
+  --gold: #ffda89;
+
+  .by-day {
+    display: none;
+  }
+
+  .at-night {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .island-scene {
+    .cloud-bank {
+      animation: isle-drift 17s ease-in-out -6s infinite alternate;
+
+      &:nth-child(2) {
+        animation-duration: 24s;
+        animation-delay: -11s;
+      }
+
+      &:nth-child(3) {
+        animation-delay: -13s;
+      }
+    }
+
+    .ripple {
+      animation: isle-ripple 3.8s ease-in-out -1s infinite alternate;
+
+      &:nth-child(2) {
+        animation-duration: 4.7s;
+        animation-direction: alternate-reverse;
+      }
+
+      &:nth-child(3) {
+        animation-duration: 2.9s;
+        animation-delay: -2.5s;
+      }
+    }
+
+    // 以吃水线为支点，让船身升降和倾斜略微错开。
+    .sailboat {
+      transform-box: fill-box;
+      transform-origin: 50% 94%;
+      animation:
+        isle-float 2.7s ease-in-out infinite alternate,
+        isle-roll 3.5s ease-in-out -1.8s infinite alternate;
+    }
+
+    .stars > * {
+      animation: isle-twinkle 2.6s ease-in-out infinite alternate;
+
+      &:nth-child(even) {
+        animation-delay: -2.3s;
+      }
+
+      &:nth-child(3n) {
+        animation-duration: 3.8s;
+        animation-delay: -1.2s;
+      }
+    }
+
+    .beacon {
+      transform-origin: 306px 179px;
+      animation: isle-sweep 6.5s ease-in-out -3s infinite alternate;
+    }
+  }
+
+  @keyframes isle-drift {
+    from {
+      transform: translateX(-14px);
+    }
+    to {
+      transform: translateX(14px);
+    }
+  }
+
+  @keyframes isle-ripple {
+    from {
+      opacity: 0.5;
+      transform: translate(-5px, 1px);
+    }
+    to {
+      opacity: 0.95;
+      transform: translate(5px, -1px);
+    }
+  }
+
+  @keyframes isle-float {
+    from {
+      translate: 0 1.8px;
+    }
+    to {
+      translate: 0 -1.8px;
+    }
+  }
+
+  @keyframes isle-roll {
+    from {
+      rotate: -0.8deg;
+    }
+    to {
+      rotate: 0.8deg;
+    }
+  }
+
+  @keyframes isle-twinkle {
+    from {
+      opacity: 0.38;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes isle-sweep {
+    from {
+      opacity: 0.65;
+      transform: rotate(-8deg) scaleX(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(7deg) scaleX(1.06);
+    }
+  }
+}

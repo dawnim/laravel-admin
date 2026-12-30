@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="cape-sky" x2="0" y2="1">
+      <stop stop-color="var(--sky,#bfe1dc)"/>
+      <stop offset="1" stop-color="var(--horizon,#fff9e9)"/>
+    </linearGradient>
+    <linearGradient id="cape-sea" x2=".2" y2="1">
+      <stop stop-color="var(--surf,#d2f5f3)"/>
+      <stop offset=".65" stop-color="var(--ridge,#62b7af)"/>
+      <stop offset="1" stop-color="var(--sea,#0b8975)"/>
+    </linearGradient>
+    <linearGradient id="cape-light">
+      <stop stop-color="#ffde92" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#ffedb6" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="cape-glow">
+      <stop stop-color="#fff4ba" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fff4ba" stop-opacity="0"/>
+    </radialGradient>
+    <path id="cape-pine" d="M0 0-10 32l5-2-10 22 7-3-12 24 17-4v11h6V69l16 4L8 48l7 4L5 30l5 2Z"/>
+    <path id="cape-star" d="M0-6Q0 0 5 0 0 0 0 6 0 0-5 0 0 0 0-6" fill="#fff2c9"/>
+  </defs>
+
+  <!-- 海天与远山 -->
+  <path fill="url(#cape-sky)" d="M88 391C88 192 223 43 402 43S715 180 715 391Z"/>
+  <circle cx="560" cy="168" r="102" fill="url(#cape-glow)" opacity=".6"/>
+  <g class="at-night stars" display="none">
+    <use href="#cape-star" x="238" y="141"/>
+    <use href="#cape-star" x="372" y="81"/>
+    <use href="#cape-star" x="468" y="170"/>
+    <use href="#cape-star" x="630" y="221"/>
+    <use href="#cape-star" x="204" y="255"/>
+    <path d="M194 197h1m53-79h1m22 76h1m132-65h1m36-59h1m63 57h1m-79 83h1m65 30h1m47 20h1m80 36h1m-324-54h1" stroke="#f9f4e7" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g fill="var(--cloud,white)">
+    <g class="cloud-bank">
+      <path d="M40 246q4-14 30-14 8-24 38-15c16-47 82-39 87 5 19-8 38 4 39 15q27-2 32 9Z"/>
+      <path d="M48 268h84m10 0h21M172 171h34" stroke="var(--cloud,white)" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <path class="cloud-bank" d="M371 153q4-10 22-10c3-28 49-35 58-3q20-5 27 13Z"/>
+    <g class="cloud-bank">
+      <path d="M553 283q8-12 37-11 6-21 29-16c15-43 74-42 81 4q24-6 33 12 22 0 26 11Z"/>
+      <path d="M498 283h39m134 19h61" stroke="var(--cloud,white)" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </g>
+  <path fill="var(--far,#a1d1d3)" d="M95 390v-86q28 3 68 32l54 18 191 11q51-13 86-45c28-26 43-27 62-10l49 37 42-18q28-14 68 1v60Z"/>
+  <path fill="var(--ridge,#62b7af)" d="M339 390q70-14 105-39t71-6l35 22q27 2 72-29t76-27q18 4 27 44l19 35Z"/>
+  <path fill="var(--sea,#0b8975)" opacity=".64" d="m562 390 41-12q28-5 55-26 32-25 59-6l49 44Z"/>
+  <path class="by-day" d="M164 148q13-1 18 8 2-13 18-17m7 40q9-2 14 5 1-9 12-12m240 63q13-2 18 7 3-13 16-16m-59 37q8-2 12 4 2-9 11-11" stroke="var(--deep,#134d55)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 水面 -->
+  <path fill="url(#cape-sea)" d="M52 388h707q17 0 8 15l-17 27q-10 14-35 14h-28q-23 0-14 13t-16 13h-43q-22 0-31 19-12 25-52 25h-22q-19 0-27 14-8 17-40 17H258q-25 0-11-14l6-6q9-12-12-12h-49q-37 0-61-24l-12-12q-8-9-1-14l10-6q13-10-13-10H78q-20 0-26-14l-12-28q-7-17 12-17Z"/>
+  <path fill="var(--sea,#0b8975)" opacity=".65" d="M78 427h349l-57 5 39 4-101 10 50 7-128 8 54 4-71 6-10-7-40-5-10-11-41-6Z"/>
+  <g stroke="var(--canvas,#fffef6)" stroke-width="3" stroke-linecap="round">
+    <path class="ripple" d="M396 399h70m19 0h12m99 3h104m-20 11h38m-259 10h-23m196 16h20m-260 20h48M185 485q20-3 40 0t40 0m10 0h13m70-13h-48"/>
+    <path class="ripple" d="M343 505q20-4 41 0t42 0m-103 20h24m121-41h38M222 495h28m158 28h49"/>
+    <path class="ripple" stroke="#fff1ba" d="M565 395h37m-27 10h42m-54 9h22m11 11h14m-50 33h33m-54 21h9m-25 13h6"/>
+  </g>
+  <path stroke="var(--ridge,#62b7af)" stroke-width="5" stroke-linecap="round" d="M609 492h36m-491 21h16m458-53h23m-332 99h80m12 0h8M81 468h18"/>
+
+  <!-- 灯塔 -->
+  <g class="at-night" display="none">
+    <path class="beacon" fill="url(#cape-light)" d="m309 172 253 15-5 107-248-110Z"/>
+    <circle cx="306" cy="179" r="55" fill="url(#cape-glow)"/>
+  </g>
+  <path fill="var(--canvas,#fffef6)" d="M286 210h40l15 119h-70Z"/>
+  <path fill="var(--sea,#0b8975)" d="m284 229 43-13 3 24-50 15Zm-7 51 56-17 3 24-62 19Z"/>
+  <path fill="var(--deep,#134d55)" opacity=".2" d="M286 209h40l1 12h-27l-9 107h-20Z"/>
+  <path fill="var(--ink,#163445)" d="M298 266v-8a4 4 0 0 1 8 0v8Zm-3 55v-15a7 7 0 0 1 14 0v15Zm-16-117h54l-5 10h-44Zm7-42h40v37h-40Z"/>
+  <path d="M291 167h30v27h-30Z" fill="var(--gold,#ffbc59)"/>
+  <path d="M302 167h8v27h-8Z" fill="#fff3bb"/>
+  <path d="M277 187h58m-58 11v-11m58 11v-11m-37-20v28m16-28v28m-8-39v-44" stroke="var(--ink,#163445)" stroke-width="3" stroke-linecap="round"/>
+  <path fill="var(--rock,#166f70)" d="m280 162 26-19 26 19Z"/>
+  <path fill="var(--sea,#0b8975)" d="m306 143 26 19h-29Z"/>
+  <path fill="var(--gold,#ffbc59)" d="M307 113c14-9 27 11 48 3-14 13-28 15-48 12Z"/>
+  <path d="M281 162h50m-55 39h60" stroke="var(--ink,#163445)" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- 岬角、小屋与松林 -->
+  <path fill="var(--rock,#166f70)" d="m61 419 46-52 112-50 69-2 42-2 28 10 63 53 18 50H109Z"/>
+  <g fill="var(--sea,#0b8975)">
+    <use href="#cape-pine" transform="translate(130 259) scale(1.25)"/>
+    <use href="#cape-pine" transform="translate(171 277)"/>
+    <use href="#cape-pine" transform="translate(245 241) scale(1.13)"/>
+    <use href="#cape-pine" transform="translate(359 268) scale(.88)"/>
+    <use href="#cape-pine" transform="translate(403 309) scale(.67)"/>
+  </g>
+  <g fill="var(--deep,#134d55)">
+    <use href="#cape-pine" transform="translate(97 304) scale(.95)"/>
+    <use href="#cape-pine" transform="translate(156 309) scale(.82)"/>
+    <use href="#cape-pine" transform="translate(217 224) scale(1.36)"/>
+    <use href="#cape-pine" transform="translate(264 265) scale(.74)"/>
+    <use href="#cape-pine" transform="translate(383 287) scale(.88)"/>
+  </g>
+  <path fill="var(--fold,#cce0f2)" d="M173 323h65v41h-65Z"/>
+  <path fill="var(--canvas,#fffef6)" d="m217 324 20-24 20 24v35h-40Z"/>
+  <path fill="var(--deep,#134d55)" d="m160 328 18-28h59l-20 28Zm67 26v-16a6 6 0 0 1 12 0v16Z"/>
+  <path d="m214 327 23-27 22 27" stroke="var(--rock,#166f70)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M181 335h9v10h-9Zm17 0h9v10h-9Z" fill="var(--gold,#ffbc59)"/>
+  <path fill="var(--grass,#62bc90)" d="M68 408q31-48 115-53c84-5 95-60 169-31q64 25 87 102H79Z"/>
+  <path fill="var(--sea,#0b8975)" d="M67 407c39-14 135-11 170-33 78-47 97-7 166-10l36 62H73Z"/>
+  <path fill="#ffedb6" d="M300 319h7c70 9-8 35-35 41-97 22-102 40-106 51h-25c5-32 77-44 124-56 40-10 93-28 35-36Z"/>
+  <path fill="var(--rock,#166f70)" d="m44 427 33-42 49-11 59 22 36 1 56-24 38-5 33-22 55 10 23 36 24 14 9 21Z"/>
+  <path fill="var(--deep,#134d55)" d="m44 427 66-35 35 13 31-11 38 12 38-4 26-29 17 10-5 27 28-29 8 9 22-44 16 24-12 40 48-16 36 33Z"/>
+  <path fill="var(--ink,#163445)" d="m44 427 69-19 41 11 29-11 45 9 57-20 12 22 26-12 17 6 31-13 16 11 27-16 19 16 41 7 7 9Z"/>
+  <path fill="var(--grass,#62bc90)" d="m299 370 49-28 58 12 16 28-44-21-29 1Z"/>
+  <path fill="var(--deep,#134d55)" d="m17 426 13-18 16 5 12 13Zm179 43 18-15 17 2 10 13Zm199-21 16-9 23 9Zm301-58 5-9 21-6 18 6 5 9Z"/>
+
+  <!-- 湾内的帆船 -->
+  <path class="ripple" fill="var(--sea,#0b8975)" d="M504 464h83l-14 8-37 2 16 4-31 4 9-10Z"/>
+  <g class="sailboat">
+    <path d="M552 352v98" stroke="var(--deep,#134d55)" stroke-width="3"/>
+    <path fill="var(--canvas,#fffef6)" d="M545 360q-43 36-48 75h48Zm14 12 35 63h-35q10-24 0-63Z"/>
+    <path fill="var(--fold,#cce0f2)" d="M497 435q4-36 48-75-34 46-31 75Z"/>
+    <path fill="var(--gold,#ffbc59)" d="m553 350 24 7-24 5Z"/>
+    <path fill="var(--deep,#134d55)" d="M488 442h116l-20 17h-74Z"/>
+    <path d="M498 460h101m-86 8h61" stroke="var(--canvas,#fffef6)" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

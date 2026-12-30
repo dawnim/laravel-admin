@@ -1,0 +1,5 @@
+src/types/import/
+src/editor/emoji-data.ts
+src/assets/images/
+dist/
+node_modules/
