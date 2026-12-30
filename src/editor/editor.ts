@@ -1712,9 +1712,9 @@ export function createMarkdownEditor(root: HTMLElement, options: EditorOptions):
     closeMentions()
   })
   on(input, 'click', closeMentions)
-  // 部分软键盘只派发换行输入，没有 Enter 键事件。
+  // Android 发送键可在 compositionend 前触发已结束组词的换行，以本次输入事件为准。
   on(input, 'beforeinput', (event: InputEvent) => {
-    if (!opts.onSend || composing || event.isComposing || !event.cancelable) return
+    if (!opts.onSend || event.isComposing || !event.cancelable) return
     if (event.inputType !== 'insertLineBreak' && event.inputType !== 'insertParagraph') return
     event.preventDefault()
     if (!mentionPanel.hidden) (mentionPanel.children[mentionIndex] as HTMLElement).click()
