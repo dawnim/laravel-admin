@@ -1717,6 +1717,7 @@ export function createMarkdownEditor(root: HTMLElement, options: EditorOptions):
     if (!opts.onSend || event.isComposing || !event.cancelable) return
     if (event.inputType !== 'insertLineBreak' && event.inputType !== 'insertParagraph') return
     event.preventDefault()
+    composing = false
     if (!mentionPanel.hidden) (mentionPanel.children[mentionIndex] as HTMLElement).click()
     else opts.onSend()
   })
@@ -1734,7 +1735,10 @@ export function createMarkdownEditor(root: HTMLElement, options: EditorOptions):
       syncSelectionBar()
     })
   on(input, 'keydown', (event: KeyboardEvent) => {
-    if (composing || event.isComposing || event.keyCode === 229) return
+    const send = event.key === 'Enter' && !event.defaultPrevented && opts.onSend
+    // Android 联想输入期间也会派发 Shift+Enter，不能让它落到软键盘发送逻辑。
+    if ((composing || event.isComposing || event.keyCode === 229) && !(send && event.shiftKey))
+      return
     if (mentionTimer && event.key === 'Escape') {
       closeMentions()
       event.preventDefault()
@@ -1753,12 +1757,12 @@ export function createMarkdownEditor(root: HTMLElement, options: EditorOptions):
       list[mentionIndex].scrollIntoView({ block: 'nearest' })
       return
     }
-    if (opts.onSend && event.key === 'Enter' && !event.defaultPrevented) {
+    if (send) {
       event.preventDefault()
       if (event.shiftKey) {
         saveSelection()
         insert('\n')
-      } else if (!event.repeat) opts.onSend()
+      } else if (!event.repeat) send()
       return
     }
     if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) closeMentions()
