@@ -122,19 +122,60 @@
           @submit.prevent="save"
         >
           <ElFormItem :label="t('系统名称')" required
-            ><ElInput v-model.trim="site.title" maxlength="40" show-word-limit
+            ><ElInput v-model.trim="settings.site.title" maxlength="40" show-word-limit
           /></ElFormItem>
           <ElFormItem :label="t('登录页说明')"
-            ><ElInput v-model.trim="site.subtitle" maxlength="100" show-word-limit
+            ><ElInput v-model.trim="settings.site.subtitle" maxlength="100" show-word-limit
           /></ElFormItem>
           <ElFormItem :label="t('系统图标')">
-            <ImageInput v-model="site.logo" v-model:attachment-id="site.logo_id" personal />
+            <ImageInput
+              v-model="settings.site.logo"
+              v-model:attachment-id="settings.site.logo_id"
+              personal
+            />
           </ElFormItem>
-          <ElFormItem :label="t('登录验证码')"><ElSwitch v-model="site.captcha" /></ElFormItem>
+          <ElFormItem :label="t('登录验证码')"
+            ><ElSwitch v-model="settings.site.captcha"
+          /></ElFormItem>
+          <ElDivider content-position="left">{{ t('页脚设置') }}</ElDivider>
+          <div class="footer-fields grid gap-x-4">
+            <ElFormItem :label="t('版权归属')">
+              <ElInput
+                v-model.trim="settings.site.copyright"
+                maxlength="80"
+                placeholder="TealIsle"
+              />
+            </ElFormItem>
+            <ElFormItem :label="t('隐藏源码和文档')">
+              <ElSwitch v-model="settings.site.hide_project_links" />
+            </ElFormItem>
+            <ElFormItem :label="t('ICP备案号')">
+              <ElInput v-model.trim="settings.site.icp" maxlength="64" />
+            </ElFormItem>
+            <ElFormItem :label="t('公安备案号')">
+              <ElInput v-model.trim="settings.site.police" maxlength="64" />
+            </ElFormItem>
+            <ElFormItem :label="t('项目源码地址')">
+              <ElInput
+                v-model.trim="settings.site.source_url"
+                inputmode="url"
+                maxlength="512"
+                placeholder="https://github.com/dawnim/laravel-simple"
+              />
+            </ElFormItem>
+            <ElFormItem :label="t('使用文档地址')">
+              <ElInput
+                v-model.trim="settings.site.docs_url"
+                inputmode="url"
+                maxlength="512"
+                placeholder="https://go.tealisle.com/"
+              />
+            </ElFormItem>
+          </div>
           <ElFormItem v-if="editable">
             <ElButton
               type="primary"
-              :disabled="!site.title || pending"
+              :disabled="!settings.site.title || pending"
               :loading="saving"
               native-type="submit"
               >{{ t('保存修改') }}</ElButton
@@ -600,6 +641,12 @@
     logo: string
     logo_id?: number
     captcha: boolean
+    copyright: string
+    icp: string
+    police: string
+    source_url: string
+    docs_url: string
+    hide_project_links: boolean
   }
   interface Settings {
     site: Site
@@ -622,8 +669,7 @@
     filters.name = filters.code = ''
   }
   const editable = computed(() => hasAuth('admin.settings.update'))
-  const settings = ref<Settings>(),
-    site = ref<Site>({ title: '', subtitle: '', logo: '', captcha: false })
+  const settings = ref<Settings>()
   const email = ref(''),
     loading = ref(true),
     saving = ref(false),
@@ -638,18 +684,23 @@
       ])
       settings.value = base
       groups.value = options
-      const { title, subtitle, logo, captcha } = settings.value.site
-      site.value = { title, subtitle, logo, captcha }
     } finally {
       loading.value = false
     }
   }
   async function save() {
-    if (!editable.value || !site.value.title || saving.value || pending.value) return
+    if (!editable.value || !settings.value?.site.title || saving.value || pending.value) return
+    const { site } = settings.value
+    if (
+      [site.source_url, site.docs_url].some(
+        (url) => url && (!/^https:\/\//i.test(url) || !URL.canParse(url))
+      )
+    )
+      return ElMessage.warning(t('请输入有效的 HTTPS 地址'))
     saving.value = true
     try {
-      site.value = await request<Site>('/settings', { method: 'PUT', data: site.value })
-      applySite(site.value)
+      settings.value.site = await request<Site>('/settings', { method: 'PUT', data: site })
+      applySite(settings.value.site)
       ElMessage.success(t('保存成功'))
     } finally {
       saving.value = false
@@ -829,6 +880,11 @@
   }
   .settings-panel {
     container-type: inline-size;
+  }
+  @container (width >= 900px) {
+    .footer-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   .telegram-events {
     display: flex;
