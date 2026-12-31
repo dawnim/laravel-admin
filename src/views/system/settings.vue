@@ -168,7 +168,7 @@
                 v-model.trim="settings.site.docs_url"
                 inputmode="url"
                 maxlength="512"
-                placeholder="https://go.tealisle.com/"
+                placeholder="https://docs.tealisle.com/"
               />
             </ElFormItem>
           </div>

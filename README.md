@@ -2,7 +2,7 @@
 
 基于 SaiAdmin 6.x 的 Vue 3 管理后台，配合 [Laravel Go Server](https://github.com/dawnim/laravel-go-server) 使用。业务页面按菜单路径注册。
 
-[青屿文档](https://go.tealisle.com/) · [GitHub Pages](https://dawnim.github.io/laravel-simple/) · [接入示例](https://github.com/dawnim/laravel-simple/blob/main/admin/src/main.ts) · [业务页面](https://github.com/dawnim/laravel-simple/tree/main/admin/src/views/bbs) · [下载](https://github.com/dawnim/laravel-admin/releases)
+[青屿文档](https://docs.tealisle.com/) · [GitHub Pages](https://dawnim.github.io/laravel-simple/) · [接入示例](https://github.com/dawnim/laravel-simple/blob/main/admin/src/main.ts) · [业务页面](https://github.com/dawnim/laravel-simple/tree/main/admin/src/views/bbs) · [下载](https://github.com/dawnim/laravel-admin/releases)
 
 ## 内置页面
 
@@ -16,11 +16,12 @@
 
 ## 接入 Vue 项目
 
-在已有的 Vue 3 + Vite 项目中安装 GitHub Release 构建包。需要 Node.js 22.12 或更高版本。
+在已有的 Vue 3 + Vite 项目根目录执行。需要 Node.js 22.12+、curl 和 jq。命令从 [GitHub Releases](https://github.com/dawnim/laravel-admin/releases/latest) 获取最新正式版，项目锁文件记录本次安装的版本。
 
 ```sh
-npm install vue@^3.5 \
-  https://github.com/dawnim/laravel-admin/releases/download/v1.0.0/dawnim-laravel-admin-1.0.0.tgz
+pkg=$(curl -fsSL https://api.github.com/repos/dawnim/laravel-admin/releases/latest |
+  jq -er '.assets[].browser_download_url | select(endswith(".tgz"))') &&
+npm install 'vue@^3.5' "$pkg"
 ```
 
 在入口文件挂载后台。下面的例子把「版块管理」菜单指向项目里的 `boards.vue`。只用内置页面时可省略 `pages`。
@@ -52,6 +53,6 @@ createAdmin({
 
 ## 在网站和 App 中复用组件
 
-编辑器和媒体组件可独立引入。青屿社区的网站、PWA 和 [Capacitor 应用](https://go.tealisle.com/guide/mobile.html)共用 Vue 页面。上传、图库与 Markdown 的接入方式见[附件与编辑器](https://go.tealisle.com/guide/media.html)，动态和回复共用底部工具栏，聊天保留顶部工具栏。电脑端弹层避开输入框，手机上表情和图库接替软键盘，切换时保留光标位置。
+编辑器和媒体组件可独立引入。青屿社区的网站、PWA 和 [Capacitor 应用](https://docs.tealisle.com/guide/mobile.html)共用 Vue 页面。上传、图库与 Markdown 的接入方式见[附件与编辑器](https://docs.tealisle.com/guide/media.html)，动态和回复共用底部工具栏，聊天保留顶部工具栏。电脑端弹层避开输入框，手机上表情和图库接替软键盘，切换时保留光标位置。
 
 实现见[发帖框](https://github.com/dawnim/laravel-simple/blob/main/resources/js/components/Composer.vue)和[帖子列表](https://github.com/dawnim/laravel-simple/blob/main/resources/js/components/Post.vue)。
