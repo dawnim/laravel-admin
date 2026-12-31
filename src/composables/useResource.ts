@@ -33,23 +33,23 @@ export function useResource<T extends object>(
     visible.value = true
     reading.value = !!record
     if (!record) return
+    const draft = form.value
     try {
       const item = await api.get(record)
-      if (id.value !== record || !visible.value) return
+      if (form.value !== draft || !visible.value) return
       const fields = Object.keys(data) as (keyof T)[]
       for (const key of fields) if (key in item) data[key] = item[key]
       form.value = { ...data }
+      reading.value = false
     } catch {
-      if (id.value === record) visible.value = false
-    } finally {
-      if (id.value === record) reading.value = false
+      if (form.value === draft) reading.value = visible.value = false
     }
   }
   async function submit(input: T = form.value as T) {
-    if (saving.value || reading.value || !(await formRef.value?.validate().catch(() => false)))
-      return
+    if (saving.value || reading.value) return
     saving.value = true
     try {
+      if (!(await formRef.value?.validate().catch(() => false))) return
       const initial = id.value && method === 'PATCH' ? defaults() : undefined
       input = Object.fromEntries(
         Object.entries(input).filter(

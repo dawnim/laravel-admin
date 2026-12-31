@@ -60,9 +60,10 @@
   const formRef = ref<FormInstance>()
   const saving = ref(false)
   const handleSubmit = async () => {
-    if (saving.value || !(await formRef.value?.validate().catch(() => false))) return
+    if (saving.value) return
     saving.value = true
     try {
+      if (!(await formRef.value?.validate().catch(() => false))) return
       const ids = props.selectedRows
       await request('/attachments', {
         method: 'PATCH',

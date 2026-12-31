@@ -23,9 +23,9 @@ export const useUserStore = defineStore(
     const getUserInfo = computed(() => info.value)
 
     function setToken(value: string, remember: boolean) {
-      token.value = value
       sessionStorage.removeItem(tokenKey)
-      localStorage.removeItem(tokenKey)
+      if (value || localStorage.getItem(tokenKey) === token.value) localStorage.removeItem(tokenKey)
+      token.value = value
       if (value) (remember ? localStorage : sessionStorage).setItem(tokenKey, value)
     }
 
@@ -39,18 +39,18 @@ export const useUserStore = defineStore(
       info.value = {}
       searchHistory.value = []
       lockPassword.value = ''
-      useWorktabStore().clearAll()
-      const menu = useMenuStore()
-      menu.removeAllDynamicRoutes()
-      menu.setMenuList([])
+      useWorktabStore().opened = []
+      if (router.hasRoute('Layout')) router.removeRoute('Layout')
+      useMenuStore().setMenuList([])
       router.replace({ name: 'Login' })
     }
 
     async function logOut() {
+      const current = token.value
       try {
         await logout()
       } finally {
-        clear()
+        if (token.value === current) clear()
       }
     }
 

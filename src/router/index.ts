@@ -88,7 +88,6 @@ export async function loadNavigation() {
     path && (options.pages[path] || pages[path]) && hasPage(rows, path) ? path : HOME_PAGE_PATH
   const list = buildMenuRoutes(rows, home)
   menu.setMenuList(list, home)
-  menu.removeAllDynamicRoutes()
   const children = routes(list)
   if (!children.some((route) => route.path === '/profile')) {
     children.push({
@@ -98,15 +97,14 @@ export async function loadNavigation() {
       component: pages['/profile']
     })
   }
-  const remove = router.addRoute({
+  router.addRoute({
     path: '/',
     name: 'Layout',
     component: Layout,
     children,
     redirect: home
   })
-  menu.addRemoveRouteFns([remove])
-  useWorktabStore().validateWorktabs(router)
+  useWorktabStore().validateWorktabs(router, account.id)
   // 重新注册路由不会更新当前页面的 matched 和 meta。
   const { matched, name, params, query, hash } = router.currentRoute.value
   if (matched[0]?.name === 'Layout') {

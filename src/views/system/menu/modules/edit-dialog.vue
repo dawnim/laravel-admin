@@ -269,12 +269,13 @@
   })
 
   async function handleSubmit() {
-    if (!(await formRef.value?.validate().catch(() => false))) return
-    const { link_url, ...input } = formData
-    input.key = 'custom.' + input.key
-    if (input.type === 'link') input.path = link_url
+    if (saving.value) return
     saving.value = true
     try {
+      if (!(await formRef.value?.validate().catch(() => false))) return
+      const { link_url, ...input } = formData
+      input.key = 'custom.' + input.key
+      if (input.type === 'link') input.path = link_url
       await saveMenu(input, data?.id)
       emit('success')
       visible.value = false

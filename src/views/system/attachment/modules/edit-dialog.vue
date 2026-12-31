@@ -60,9 +60,10 @@
   const formRef = ref<FormInstance>()
   const saving = ref(false)
   const handleSubmit = async () => {
-    if (!props.data || saving.value || !(await formRef.value?.validate().catch(() => false))) return
+    if (!props.data || saving.value) return
     saving.value = true
     try {
+      if (!(await formRef.value?.validate().catch(() => false))) return
       await request('/attachments/' + props.data.id, { method: 'PUT', data: formData })
       ElMessage.success(t('保存成功'))
       emit('success')

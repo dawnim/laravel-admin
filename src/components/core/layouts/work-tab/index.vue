@@ -8,16 +8,8 @@
       tabStyle === 'tab-google' ? 'pt-1 pb-0 border-b border-[var(--art-card-border)]' : ''
     ]"
   >
-    <div class="w-full overflow-hidden" ref="scrollRef">
-      <ul
-        class="float-left whitespace-nowrap !bg-transparent flex"
-        :class="[tabStyle === 'tab-google' ? 'pl-1' : '']"
-        ref="tabsRef"
-        :style="{
-          transform: `translateX(${scrollState.translateX}px)`,
-          transition: `${scrollState.transition}`
-        }"
-      >
+    <div class="tab-scroll w-full overflow-x-auto" ref="scrollRef" @wheel="scrollTabs">
+      <ul class="relative flex w-max whitespace-nowrap">
         <li
           class="art-card-xs inline-flex flex-cc h-8 mr-1.5 text-xs c-p hover:text-theme group"
           :class="[
@@ -31,12 +23,10 @@
                 ? 'calc(var(--custom-radius) / 2.5 + 4px) !important'
                 : 'calc(var(--custom-radius) / 2.5 + 2px) !important'
           }"
-          v-for="(item, index) in list"
+          v-for="item in list"
           :key="item.path"
-          :ref="item.path"
-          :id="`scroll-li-${index}`"
           @click="clickTab(item)"
-          @contextmenu.prevent="(e: MouseEvent) => showMenu(e, item.path)"
+          @contextmenu.prevent.stop="showMenu($event, item.path)"
         >
           <SvgIcon
             v-show="item.icon"
@@ -67,7 +57,7 @@
           borderRadius: 'calc(var(--custom-radius) / 2.5 + 0px)',
           marginTop: tabStyle === 'tab-google' ? '-2px' : ''
         }"
-        @click="(e: MouseEvent) => showMenu(e, activeTab)"
+        @click.stop="showMenu($event, activeTab)"
       >
         <SvgIcon icon="ri:arrow-down-s-line" class="text-2xl text-g-700" />
       </div>
@@ -84,12 +74,12 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, onMounted, ref, watch, nextTick, onUnmounted } from 'vue'
-  import { LocationQueryRaw, useRoute, useRouter } from 'vue-router'
+  import { computed, onMounted, ref, watch } from 'vue'
+  import { useRouter } from 'vue-router'
   import { useI18n } from 'vue-i18n'
   import { storeToRefs } from 'pinia'
 
-  import { useWorktabStore } from '@/store/modules/worktab'
+  import { useWorktabStore, type TabCloseType } from '@/store/modules/worktab'
   import { useUserStore } from '@/store/modules/user'
   import { formatMenuTitle } from '@/utils/router'
   import { useSettingStore } from '@/store/modules/setting'
@@ -99,24 +89,11 @@
 
   defineOptions({ name: 'WorkTab' })
 
-  // 类型定义
-  interface ScrollState {
-    translateX: number
-    transition: string
-  }
-
-  interface TouchState {
-    startX: number
-    currentX: number
-  }
-
-  type TabCloseType = 'current' | 'left' | 'right' | 'other' | 'all'
-
   // 基础设置
   const { t } = useI18n()
   const store = useWorktabStore()
   const userStore = useUserStore()
-  const route = useRoute()
+  const { homePath, refresh } = useCommon()
   const router = useRouter()
   const { currentRoute } = router
   const settingStore = useSettingStore()
@@ -124,20 +101,7 @@
 
   // DOM 引用
   const scrollRef = ref<HTMLElement | null>(null)
-  const tabsRef = ref<HTMLElement | null>(null)
   const menuRef = ref()
-
-  // 状态管理
-  const scrollState = ref<ScrollState>({
-    translateX: 0,
-    transition: ''
-  })
-
-  const touchState = ref<TouchState>({
-    startX: 0,
-    currentX: 0
-  })
-
   const clickedPath = ref('')
 
   // 计算属性
@@ -145,341 +109,104 @@
   const activeTab = computed(() => currentRoute.value.path)
   const activeTabIndex = computed(() => list.value.findIndex((tab) => tab.path === activeTab.value))
 
-  // 右键菜单逻辑
-  const useContextMenu = () => {
-    const getClickedTabInfo = () => {
-      const clickedIndex = list.value.findIndex((tab) => tab.path === clickedPath.value)
-      const currentTab = list.value[clickedIndex]
-
-      return {
-        clickedIndex,
-        currentTab,
-        isLastTab: clickedIndex === list.value.length - 1,
-        isOneTab: list.value.length === 1,
-        isCurrentTab: clickedPath.value === activeTab.value
+  const menuItems = computed(() => {
+    const clickedIndex = list.value.findIndex((tab) => tab.path === clickedPath.value)
+    const currentTab = list.value[clickedIndex]
+    return [
+      {
+        key: 'refresh',
+        label: t('刷新'),
+        icon: 'ri:refresh-line',
+        disabled: clickedPath.value !== activeTab.value
+      },
+      {
+        key: 'fixed',
+        label: currentTab?.fixedTab ? t('取消固定') : t('固定'),
+        icon: 'ri:pushpin-2-line',
+        disabled: false,
+        showLine: true
+      },
+      {
+        key: 'left',
+        label: t('关闭左侧'),
+        icon: 'ri:arrow-left-s-line',
+        disabled: !list.value.some((tab, i) => i < clickedIndex && !tab.fixedTab)
+      },
+      {
+        key: 'right',
+        label: t('关闭右侧'),
+        icon: 'ri:arrow-right-s-line',
+        disabled: !list.value.some((tab, i) => i > clickedIndex && !tab.fixedTab)
+      },
+      {
+        key: 'other',
+        label: t('关闭其他'),
+        icon: 'ri:close-fill',
+        disabled: !list.value.some((tab, i) => i !== clickedIndex && !tab.fixedTab)
+      },
+      {
+        key: 'all',
+        label: t('关闭全部'),
+        icon: 'ri:close-circle-line',
+        disabled: list.value.length < 2 || list.value.every((tab) => tab.fixedTab)
       }
-    }
-
-    // 检查标签页是否固定
-    const checkTabsFixedStatus = (clickedIndex: number) => {
-      const leftTabs = list.value.slice(0, clickedIndex)
-      const rightTabs = list.value.slice(clickedIndex + 1)
-      const otherTabs = list.value.filter((_, index) => index !== clickedIndex)
-
-      return {
-        areAllLeftTabsFixed: leftTabs.length > 0 && leftTabs.every((tab) => tab.fixedTab),
-        areAllRightTabsFixed: rightTabs.length > 0 && rightTabs.every((tab) => tab.fixedTab),
-        areAllOtherTabsFixed: otherTabs.length > 0 && otherTabs.every((tab) => tab.fixedTab),
-        areAllTabsFixed: list.value.every((tab) => tab.fixedTab)
-      }
-    }
-
-    // 右键菜单选项
-    const menuItems = computed(() => {
-      const { clickedIndex, currentTab, isLastTab, isOneTab, isCurrentTab } = getClickedTabInfo()
-      const fixedStatus = checkTabsFixedStatus(clickedIndex)
-
-      return [
-        {
-          key: 'refresh',
-          label: t('刷新'),
-          icon: 'ri:refresh-line',
-          disabled: !isCurrentTab
-        },
-        {
-          key: 'fixed',
-          label: currentTab?.fixedTab ? t('取消固定') : t('固定'),
-          icon: 'ri:pushpin-2-line',
-          disabled: false,
-          showLine: true
-        },
-        {
-          key: 'left',
-          label: t('关闭左侧'),
-          icon: 'ri:arrow-left-s-line',
-          disabled: clickedIndex === 0 || fixedStatus.areAllLeftTabsFixed
-        },
-        {
-          key: 'right',
-          label: t('关闭右侧'),
-          icon: 'ri:arrow-right-s-line',
-          disabled: isLastTab || fixedStatus.areAllRightTabsFixed
-        },
-        {
-          key: 'other',
-          label: t('关闭其他'),
-          icon: 'ri:close-fill',
-          disabled: isOneTab || fixedStatus.areAllOtherTabsFixed
-        },
-        {
-          key: 'all',
-          label: t('关闭全部'),
-          icon: 'ri:close-circle-line',
-          disabled: isOneTab || fixedStatus.areAllTabsFixed
-        }
-      ]
-    })
-
-    return { menuItems }
-  }
-
-  // 滚动逻辑
-  const useScrolling = () => {
-    const setTransition = () => {
-      scrollState.value.transition = 'transform 0.5s cubic-bezier(0.15, 0, 0.15, 1)'
-      setTimeout(() => {
-        scrollState.value.transition = ''
-      }, 250)
-    }
-
-    const getCurrentTabElement = (): HTMLElement | null => {
-      return document.getElementById(`scroll-li-${activeTabIndex.value}`)
-    }
-
-    const calculateScrollPosition = () => {
-      if (!scrollRef.value || !tabsRef.value) return
-
-      const scrollWidth = scrollRef.value.offsetWidth
-      const ulWidth = tabsRef.value.offsetWidth
-      const curTabEl = getCurrentTabElement()
-
-      if (!curTabEl) return
-
-      const { offsetLeft, clientWidth } = curTabEl
-      const curTabRight = offsetLeft + clientWidth
-      const targetLeft = scrollWidth - curTabRight
-
-      return {
-        scrollWidth,
-        ulWidth,
-        offsetLeft,
-        clientWidth,
-        curTabRight,
-        targetLeft
-      }
-    }
-
-    const autoPositionTab = () => {
-      const positions = calculateScrollPosition()
-      if (!positions) return
-
-      const { scrollWidth, ulWidth, offsetLeft, curTabRight, targetLeft } = positions
-
-      if (
-        (offsetLeft > Math.abs(scrollState.value.translateX) && curTabRight <= scrollWidth) ||
-        (scrollState.value.translateX < targetLeft && targetLeft < 0)
-      ) {
-        return
-      }
-
-      requestAnimationFrame(() => {
-        if (curTabRight > scrollWidth) {
-          scrollState.value.translateX = Math.max(targetLeft - 6, scrollWidth - ulWidth)
-        } else if (offsetLeft < Math.abs(scrollState.value.translateX)) {
-          scrollState.value.translateX = -offsetLeft
-        }
-      })
-    }
-
-    const adjustPositionAfterClose = () => {
-      const positions = calculateScrollPosition()
-      if (!positions) return
-
-      const { scrollWidth, ulWidth, offsetLeft, clientWidth } = positions
-      const curTabLeft = offsetLeft + clientWidth
-
-      requestAnimationFrame(() => {
-        scrollState.value.translateX = curTabLeft > scrollWidth ? scrollWidth - ulWidth : 0
-      })
-    }
-
-    return {
-      setTransition,
-      autoPositionTab,
-      adjustPositionAfterClose
-    }
-  }
-
-  // 事件处理逻辑
-  const useEventHandlers = () => {
-    const { setTransition, adjustPositionAfterClose } = useScrolling()
-
-    const handleWheelScroll = (event: WheelEvent) => {
-      if (!scrollRef.value || !tabsRef.value) return
-
-      event.preventDefault()
-
-      if (tabsRef.value.offsetWidth <= scrollRef.value.offsetWidth) return
-
-      const xMax = 0
-      const xMin = scrollRef.value.offsetWidth - tabsRef.value.offsetWidth
-      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
-
-      scrollState.value.translateX = Math.min(
-        Math.max(scrollState.value.translateX - delta, xMin),
-        xMax
-      )
-    }
-
-    const handleTouchStart = (event: TouchEvent) => {
-      touchState.value.startX = event.touches[0].clientX
-    }
-
-    const handleTouchMove = (event: TouchEvent) => {
-      if (!scrollRef.value || !tabsRef.value) return
-
-      touchState.value.currentX = event.touches[0].clientX
-      const deltaX = touchState.value.currentX - touchState.value.startX
-      const xMin = scrollRef.value.offsetWidth - tabsRef.value.offsetWidth
-
-      scrollState.value.translateX = Math.min(
-        Math.max(scrollState.value.translateX + deltaX, xMin),
-        0
-      )
-      touchState.value.startX = touchState.value.currentX
-    }
-
-    const handleTouchEnd = () => {
-      setTransition()
-    }
-
-    const setupEventListeners = () => {
-      if (tabsRef.value) {
-        tabsRef.value.addEventListener('wheel', handleWheelScroll, { passive: false })
-        tabsRef.value.addEventListener('touchstart', handleTouchStart, { passive: true })
-        tabsRef.value.addEventListener('touchmove', handleTouchMove, { passive: true })
-        tabsRef.value.addEventListener('touchend', handleTouchEnd, { passive: true })
-      }
-    }
-
-    const cleanupEventListeners = () => {
-      if (tabsRef.value) {
-        tabsRef.value.removeEventListener('wheel', handleWheelScroll)
-        tabsRef.value.removeEventListener('touchstart', handleTouchStart)
-        tabsRef.value.removeEventListener('touchmove', handleTouchMove)
-        tabsRef.value.removeEventListener('touchend', handleTouchEnd)
-      }
-    }
-
-    return {
-      setupEventListeners,
-      cleanupEventListeners,
-      adjustPositionAfterClose
-    }
-  }
-
-  // 标签页操作逻辑
-  const useTabOperations = (adjustPositionAfterClose: () => void) => {
-    const clickTab = (item: WorkTab) => {
-      router.push({
-        path: item.path,
-        query: item.query as LocationQueryRaw
-      })
-    }
-
-    const closeWorktab = (type: TabCloseType, tabPath: string) => {
-      const path = typeof tabPath === 'string' ? tabPath : route.path
-
-      const closeActions = {
-        current: () => store.removeTab(path),
-        left: () => store.removeLeft(path),
-        right: () => store.removeRight(path),
-        other: () => store.removeOthers(path),
-        all: () => store.removeAll()
-      }
-
-      closeActions[type]?.()
-
-      setTimeout(() => {
-        adjustPositionAfterClose()
-      }, 100)
-    }
-
-    const showMenu = (e: MouseEvent, path?: string) => {
-      clickedPath.value = path || ''
-      menuRef.value?.show(e)
-      e.preventDefault()
-      e.stopPropagation()
-    }
-
-    const handleSelect = (item: MenuItemType) => {
-      const { key } = item
-
-      if (key === 'refresh') {
-        useCommon().refresh()
-        return
-      }
-
-      if (key === 'fixed') {
-        useWorktabStore().toggleFixedTab(clickedPath.value)
-        return
-      }
-
-      const activeIndex = list.value.findIndex((tab) => tab.path === activeTab.value)
-      const clickedIndex = list.value.findIndex((tab) => tab.path === clickedPath.value)
-
-      const navigationRules = {
-        left: activeIndex < clickedIndex,
-        right: activeIndex > clickedIndex,
-        other: true
-      } as const
-
-      const shouldNavigate = navigationRules[key as keyof typeof navigationRules]
-
-      if (shouldNavigate && (key === 'other' || !list.value[activeIndex]?.fixedTab)) {
-        clickTab(list.value[clickedIndex])
-      }
-
-      closeWorktab(key as TabCloseType, clickedPath.value)
-    }
-
-    return {
-      clickTab,
-      closeWorktab,
-      showMenu,
-      handleSelect
-    }
-  }
-
-  // 组合所有逻辑
-  const { menuItems } = useContextMenu()
-  const { setTransition, autoPositionTab } = useScrolling()
-  const { setupEventListeners, cleanupEventListeners, adjustPositionAfterClose } =
-    useEventHandlers()
-  const { clickTab, closeWorktab, showMenu, handleSelect } =
-    useTabOperations(adjustPositionAfterClose)
-
-  // 生命周期
-  onMounted(() => {
-    setupEventListeners()
-    autoPositionTab()
+    ]
   })
 
-  onUnmounted(() => {
-    cleanupEventListeners()
+  // 触摸和横向滚轮沿用原生滚动，只将竖向滚轮转为横向位移。
+  function scrollTabs(event: WheelEvent) {
+    const box = event.currentTarget as HTMLElement
+    if (box.scrollWidth <= box.clientWidth || Math.abs(event.deltaX) >= Math.abs(event.deltaY))
+      return
+    event.preventDefault()
+    box.scrollLeft += event.deltaY
+  }
+
+  function revealActiveTab() {
+    const box = scrollRef.value
+    const tab = box?.querySelector<HTMLElement>('.activ-tab')
+    if (!box || !tab) return
+    const left = tab.offsetLeft
+    const right = left + tab.offsetWidth - box.clientWidth
+    if (left < box.scrollLeft || right > box.scrollLeft)
+      box.scrollTo({ left: left < box.scrollLeft ? left : right, behavior: 'smooth' })
+  }
+
+  function clickTab({ path, query }: WorkTab) {
+    return router.push({ path, query })
+  }
+
+  async function closeWorktab(type: TabCloseType, path: string) {
+    const next = store.closeTabs(type, path, activeTab.value, homePath.value)
+    if (next) await clickTab(next)
+    else if (!list.value.length) await router.push(homePath.value)
+  }
+
+  function showMenu(event: MouseEvent, path: string) {
+    clickedPath.value = path
+    menuRef.value?.show(event)
+  }
+
+  function handleSelect({ key }: MenuItemType) {
+    if (key === 'refresh') return refresh()
+    if (key === 'fixed') return store.toggleFixedTab(clickedPath.value)
+    return closeWorktab(key as TabCloseType, clickedPath.value)
+  }
+
+  onMounted(revealActiveTab)
+  watch([activeTab, activeTabIndex, showWorkTab, () => userStore.language], revealActiveTab, {
+    flush: 'post'
   })
-
-  // 监听器
-  watch(
-    () => currentRoute.value,
-    () => {
-      setTransition()
-      autoPositionTab()
-    }
-  )
-
-  watch(
-    () => userStore.language,
-    () => {
-      scrollState.value.translateX = 0
-      nextTick(() => {
-        autoPositionTab()
-      })
-    }
-  )
 </script>
 
 <style scoped>
+  .tab-scroll {
+    scrollbar-width: none;
+  }
+  .tab-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
   .google-tab.activ-tab {
     color: var(--theme-color) !important;
     background-color: var(--el-color-primary-light-9) !important;

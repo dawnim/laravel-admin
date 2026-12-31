@@ -273,14 +273,15 @@
   })
 
   async function save() {
-    if (!(await formRef.value?.validate().catch(() => false))) return
-    if (!roleId) {
-      draft.value = form.value
-      visible.value = false
-      return
-    }
+    if (saving.value || loading.value) return
     saving.value = true
     try {
+      if (!(await formRef.value?.validate().catch(() => false))) return
+      if (!roleId) {
+        draft.value = form.value
+        visible.value = false
+        return
+      }
       await roles.update(roleId, form.value)
       ElMessage.success(t('保存成功'))
       visible.value = false

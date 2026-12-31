@@ -19,7 +19,7 @@ async function transport<T>(url: string, config: AxiosRequestConfig) {
   const user = useUserStore()
   const token = user.token
   try {
-    return await axios.request<T>({
+    const response = await axios.request<T>({
       timeout: 15000,
       ...config,
       baseURL: options.baseURL,
@@ -31,10 +31,13 @@ async function transport<T>(url: string, config: AxiosRequestConfig) {
         ...(token ? { Authorization: 'Bearer ' + token } : {})
       }
     })
+    if (token !== user.token) throw new axios.CanceledError()
+    return response
   } catch (error) {
     if (!axios.isAxiosError(error) || axios.isCancel(error)) throw error
     const { status, data } = error.response || {}
-    if (status === 401 && token && token === user.token) user.clear()
+    if (token !== user.token) throw new axios.CanceledError()
+    if (status === 401 && token) user.clear()
     const body =
       data instanceof Blob && data.type.includes('json') ? JSON.parse(await data.text()) : data
     const message = body?.message || $t('请求失败，请稍后重试')

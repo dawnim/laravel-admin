@@ -242,9 +242,10 @@
       isEdit.value = true
       return
     }
-    if (saving.value || !(await ruleFormRef.value?.validate().catch(() => false))) return
+    if (saving.value) return
     saving.value = true
     try {
+      if (!(await ruleFormRef.value?.validate().catch(() => false))) return
       await request('/profile', { method: 'PUT', data: draft.value })
       userStore.info = await profile()
       isEdit.value = false
@@ -260,9 +261,10 @@
       isEditPwd.value = true
       return
     }
-    if (savingPwd.value || !(await pwdFormRef.value?.validate().catch(() => false))) return
+    if (savingPwd.value) return
     savingPwd.value = true
     try {
+      if (!(await pwdFormRef.value?.validate().catch(() => false))) return
       await request('/password', {
         method: 'PUT',
         data: { old_password: pwdForm.oldPassword, password: pwdForm.newPassword }

@@ -101,9 +101,10 @@
   }
   onMounted(refreshCaptcha)
   async function submit() {
-    if (loading.value || !(await formRef.value?.validate().catch(() => false))) return
+    if (loading.value) return
     loading.value = true
     try {
+      if (!(await formRef.value?.validate().catch(() => false))) return
       const { token } = await login(form)
       user.setToken(token, form.remember)
       const target = route.query.redirect

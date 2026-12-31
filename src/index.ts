@@ -1,5 +1,6 @@
 import { createApp, defineAsyncComponent, watch } from 'vue'
 import { addCollection } from '@iconify/vue'
+import { isCancel } from 'axios'
 import App from './App.vue'
 import { initStore } from './store'
 import { router, initRouter } from './router'
@@ -60,7 +61,7 @@ export function createAdmin(config: Options = {}) {
   const app = createApp(App)
   app.config.errorHandler = (error) => {
     // 热更新后构造函数可能变化，已提示过的请求错误无需重复上报。
-    if (!(error instanceof Error && error.name === 'RequestError')) throw error
+    if (!isCancel(error) && !(error instanceof Error && error.name === 'RequestError')) throw error
   }
   app.use(language)
   initStore(app)

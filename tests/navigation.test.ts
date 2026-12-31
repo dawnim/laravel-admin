@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Menu } from '../src/api/auth'
-import { buildMenuRoutes, getFirstMenuPath, visibleMenuPages } from '../src/utils/navigation/route'
+import { buildMenuRoutes, visibleMenuPages } from '../src/utils/navigation/route'
 
 const page: Menu = {
   type: 'page',
@@ -27,7 +27,7 @@ test('隐藏全屏页保留直达路由，目录跳转选择下一可见项', ()
   assert.equal(rows[0].meta.isHide, true)
   assert.equal(rows[0].children?.[0].path, '/report')
   assert.equal(rows[0].children?.[0].meta.isFullPage, true)
-  assert.equal(getFirstMenuPath(rows), '/home')
+  assert.equal(visibleMenuPages(rows)[0].path, '/home')
   assert.equal(rows[1].meta.fixedTab, true)
 })
 
@@ -103,7 +103,7 @@ test('控制面板作为一级目录，工作概览默认固定且可从混合�
     '/dashboard'
   )
   const [workspace] = visibleMenuPages([group])
-  assert.equal(getFirstMenuPath([group]), '/dashboard')
+  assert.equal(workspace.path, '/dashboard')
   assert.equal(workspace.meta.isFirstLevel, false)
   assert.equal(workspace.meta.fixedTab, true)
   assert.equal(workspace.meta.keepAlive, true)
