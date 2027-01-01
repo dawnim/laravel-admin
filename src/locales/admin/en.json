@@ -311,6 +311,8 @@
   "已领取": "Reserved",
   "延迟任务": "Delayed jobs",
   "开始日期": "Start date",
+  "开始时间": "Start time",
+  "结束时间": "End time",
   "张表": "tables",
   "当前可见": "Visible to you",
   "当前邮件只写入日志": "Email delivery is set to log only",

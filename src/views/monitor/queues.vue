@@ -88,7 +88,7 @@
     </ElCard>
     <ElCard class="art-table-card" shadow="never">
       <TableHeader
-        :loading="loading || refreshing"
+        :loading="loading || initial"
         @refresh="refresh"
         layout="refresh,size,fullscreen,settings"
       >
@@ -574,7 +574,7 @@
   })
   const pagination = computed(() => pages[section.value])
   let currentRequest = 0
-  async function load(number = pagination.value?.current || 1) {
+  async function load(number = pagination.value?.current || 1, silent = false) {
     const tab = section.value
     const id = ++currentRequest
     if (tab === 'queues') return
@@ -584,7 +584,7 @@
       ...(tab === 'metrics' ? { minutes: minutes.value, job: job.value || undefined } : {}),
       ...(pagination.value ? { page: number, per_page: pagination.value.size } : {})
     }
-    loading.value = true
+    loading.value = !silent
     try {
       const result = await request<Result>('/queues/' + tab, { params })
       if (currentRequest !== id) return
@@ -647,8 +647,8 @@
     await Promise.all([overview(), load()])
   }
   const { pause, resume } = useIntervalFn(() => {
-    if (document.hidden || loading.value) return
-    return section.value === 'workers' ? refresh() : overview()
+    if (document.hidden || loading.value || refreshing.value) return
+    return section.value === 'workers' ? Promise.all([overview(), load(1, true)]) : overview()
   }, 5000)
   onMounted(overview)
   onActivated(() => {

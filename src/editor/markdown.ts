@@ -213,6 +213,8 @@ interface RenderOptions {
 }
 
 function mediaSource(src: string, privateAttachments: boolean) {
+  const ref = privateAttachments && /^attachment:(\d+)$/.exec(src)
+  if (ref) return { name: 'data-ref', value: ref[1] }
   const match = privateAttachments && /^\/admin\/attachments\/(\d+)\/download$/.exec(src)
   return match ? { name: 'data-attachment', value: match[1] } : { name: 'src', value: src }
 }

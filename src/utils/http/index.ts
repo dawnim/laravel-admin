@@ -67,6 +67,6 @@ export async function requestFile(url: string, name: string, config: AxiosReques
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 
-export async function requestBlob(url: string) {
-  return (await transport<Blob>(url, { responseType: 'blob', timeout: 120000 })).data
+export async function requestBlob(url: string, signal?: AbortSignal) {
+  return (await transport<Blob>(url, { responseType: 'blob', timeout: 120000, signal })).data
 }

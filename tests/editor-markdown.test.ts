@@ -119,8 +119,10 @@ test('播放器识别与网页域名白名单，媒体标记不能注入脚本�
 })
 
 test('后台受保护的图片和媒体只由宿主加载，正文地址可持久保存', () => {
-  const source = '![](/admin/attachments/8/download)\nMEDIA::video::/admin/attachments/19/download'
+  const source =
+    '![](attachment:7)\n![](/admin/attachments/8/download)\nMEDIA::video::/admin/attachments/19/download'
   const html = renderMarkdown(source, { privateAttachments: true })
+  assert.match(html, /<img [^>]*data-ref="7"/)
   assert.match(html, /<img [^>]*data-attachment="8"/)
   assert.match(html, /<video [^>]*data-attachment="19"/)
   assert.doesNotMatch(html, /src=/)

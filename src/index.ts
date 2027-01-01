@@ -32,6 +32,7 @@ export type { ColumnOption } from './types/component'
 export { useAuth } from './hooks/core/useAuth'
 export { request, requestFile, requestBlob } from './utils/http'
 export { dateLabel } from './utils/format'
+export { validPassword } from './utils/password'
 export { createResourceApi } from './api/resource'
 export { realtime } from './realtime'
 export type { Options }

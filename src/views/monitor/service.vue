@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-4 pb-4" :aria-busy="loading">
+  <div class="flex flex-col gap-4 pb-4" :aria-busy="!snapshot && loading">
     <ElAlert
       v-if="stale"
       :title="snapshot ? t('更新失败，当前显示上次数据') : t('采集失败')"
@@ -19,7 +19,7 @@
             <ElSelect
               v-model="node"
               :aria-label="t('节点')"
-              :disabled="loading"
+              :disabled="!snapshot"
               class="min-w-0"
               style="width: 200px"
               @change="load"
@@ -339,30 +339,36 @@
     }
   ])
 
+  let pending: AbortController | undefined
   async function load() {
-    if (loading.value) return
+    pending?.abort()
+    pending = new AbortController()
+    const { signal } = pending
     loading.value = true
     try {
       const data = await request<Snapshot>('/service', {
-        params: { node: node.value || undefined }
+        params: { node: node.value || undefined },
+        signal
       })
+      if (signal.aborted) return
       snapshot.value = data
       node.value = data.node
       stale.value = false
     } catch {
+      if (signal.aborted) return
       stale.value = true
       node.value = snapshot.value?.node || ''
     } finally {
-      loading.value = false
+      if (!signal.aborted) loading.value = false
     }
   }
   const { pause, resume } = useIntervalFn(() => {
-    if (auto.value && !document.hidden) load()
+    if (auto.value && !loading.value && !document.hidden) load()
   }, 3000)
   onMounted(load)
   onActivated(() => {
     resume()
-    if (auto.value) load()
+    if (auto.value && !loading.value) load()
   })
   onDeactivated(pause)
 </script>

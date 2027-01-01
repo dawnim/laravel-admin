@@ -131,7 +131,8 @@ export const CrudPage: DefineComponent<{
   }
 }
 
-export function requestBlob(url: string): Promise<Blob>
+export function validPassword(value: string): boolean
+export function requestBlob(url: string, signal?: AbortSignal): Promise<Blob>
 export function requestFile(
   url: string,
   name: string,
@@ -199,6 +200,7 @@ export const TreeToggle: DefineComponent<{
   defaultExpanded?: boolean
 }>
 export const DateRangePicker: DefineComponent<{
+  datetime?: boolean
   modelValue?: [Date, Date] | null
   'onUpdate:modelValue'?: (value: [Date, Date] | null) => void
   onChange?: () => void
