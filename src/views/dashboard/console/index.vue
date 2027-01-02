@@ -4,6 +4,13 @@
     <template v-if="summary || loading">
       <CardList :summary="summary" />
 
+      <RouterLink
+        v-if="devices?.total && hasAuth('admin.devices.index')"
+        class="block mb-5 max-sm:mb-4"
+        to="/monitor/devices"
+      >
+        <DeviceMetrics :summary="devices" link />
+      </RouterLink>
       <ElRow v-if="summary" :gutter="20">
         <ElCol :sm="24" :md="12" :lg="10">
           <ActiveUser :data="summary.yearly" :metric="metric" />
@@ -41,6 +48,10 @@
 </template>
 
 <script setup lang="ts">
+  import DeviceMetrics from '@/views/monitor/devices/Metrics.vue'
+  import type { Summary as DeviceSummary } from '@/views/monitor/devices/types'
+  import { useAuth } from '@/hooks/core/useAuth'
+  import { request } from '@/utils/http'
   import CardList from './modules/card-list.vue'
   import ActiveUser from './modules/active-user.vue'
   import SalesOverview from './modules/sales-overview.vue'
@@ -54,6 +65,8 @@
   const { scrollToTop } = useCommon()
   scrollToTop()
 
+  const { hasAuth } = useAuth()
+  const devices = shallowRef<DeviceSummary>()
   const metric = ref<Metric>('logins')
   const summary = shallowRef<Summary>()
   const loading = ref(true)
@@ -61,6 +74,11 @@
     loading.value = true
     try {
       summary.value = await dashboard()
+      if (hasAuth('admin.devices.index')) {
+        devices.value = await request<DeviceSummary>('/devices/overview', {
+          params: { summary: 1 }
+        })
+      }
     } finally {
       loading.value = false
     }

@@ -19,6 +19,7 @@ export const router = createRouter({ history: createWebHashHistory(), routes: st
 
 const pages: Record<string, Page> = {
   '/monitor/service': () => import('@/views/monitor/service.vue'),
+  '/monitor/devices': () => import('@/views/monitor/devices/index.vue'),
   '/monitor/cache': () => import('@/views/monitor/cache.vue'),
   '/monitor/database': () => import('@/views/monitor/database.vue'),
   '/system/settings': () => import('@/views/system/settings.vue'),
